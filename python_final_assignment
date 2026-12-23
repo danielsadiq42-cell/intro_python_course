@@ -1,0 +1,109 @@
+from datetime import date
+
+# The code is made up of 2 classes; Prodcut and VendingMachine with the latter having a multitude of in-class methods.
+class Product:
+    def __init__(self, code, name, info, price):
+        self.code = code
+        self.name = name
+        self.info = info  # still/sparkling, light, or weight
+        self.price = price
+        self.quantity = 10
+
+
+class VendingMachine:
+    def __init__(self):
+        self.products = [
+            Product("1", "Water", "still", 0.5),
+            Product("2", "Water", "sparkling", 0.7),
+            Product("3", "Cola", "", 1.6),
+            Product("4", "Cola", "light", 1.6),
+            Product("5", "PySnickers", "30g", 3.5),
+            Product("6", "PyLays", "55g", 3.8),
+        ]
+
+    def view_products(self):
+        print("PRODUCTS")
+        for product in self.products:
+            full_name = (product.name + " " + product.info).strip() #strip() ensures that spaces or some unwanted characters won't tamper with the result
+            print(f"{product.code} {full_name} ({product.price})")
+
+    def order(self):
+        print("ORDER")
+        code = input("Product Code > ")
+
+        for product in self.products:
+            if product.code == code and product.quantity > 0:
+                payment_type = input("Payment (cash/card) > ")
+                if payment_type == "cash":
+                    paid = self.pay_cash(product.price) #AI generated the specific code on how to call the method of self.pay_cash/card in the class. Didnt know how to do it myself.
+                elif payment_type == "card":
+                    paid = self.pay_card()
+                else:
+                    print("Unknown payment method")
+                    paid = False
+
+                if paid:
+                    product.quantity = product.quantity - 1
+                return
+
+        print("Product not available")
+
+    def pay_cash(self, price):
+        accepted = [0.1, 0.2, 0.5, 1, 2, 5, 10]
+        total = 0
+        while total < price:
+           money = float(input("Pay > ")) #Float, to avoid errors with text and needed formatting --> "1" and "1.0"
+           if money in accepted:
+              total = round(total + money, 2)
+           else:
+              print("Coin or note not accepted")
+    
+
+        change = round(total - price, 2)
+        coins = []
+        for coin in [2.0, 1.0, 0.5, 0.2, 0.1]:
+            while change >= coin:
+                coins.append(str(coin)) #keeps adding coins to the end of the list until it fits
+                change = round(change - coin, 2)
+
+        if len(coins) > 0:
+            print("Get change:", ", ".join(coins)) #This line is AI generated, didn't know how to write it myself
+        return True
+
+    def pay_card(self):
+        input("Card No > ")
+        month = int(input("Expiration month > ")) # Result is always a number, must be int for both month and year
+        year = 2000 + int(input("Expiration Year (2 digits) > "))
+
+        today = date.today()
+        if year < today.year or (year == today.year and month < today.month):
+            print("Card expired, transaction cancelled")
+            return False
+
+        input("PIN > ")
+        return True
+
+    def maintenance(self):
+        print("MAINTENANCE")
+        if input("PIN > ") == "0000":
+            for product in self.products:
+                product.quantity = 10
+            print("Machine Recharged")
+        else:
+            print("Wrong PIN")
+
+
+machine = VendingMachine()
+print("VENDING MACHINE")
+print("1. View Products")
+print("2. Order")
+print("3. Maintenance")
+
+while True:
+    choice = input("Select > ")
+    if choice == "1":
+        machine.view_products()
+    elif choice == "2":
+        machine.order()
+    elif choice == "3":
+        machine.maintenance()
